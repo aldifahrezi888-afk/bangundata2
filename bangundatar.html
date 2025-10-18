@@ -1,0 +1,828 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Belajar Bangun Datar Interaktif</title>
+
+  <!-- Font -->
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg: #f7fbff;
+      --card: #ffffff;
+      --primary: #8fcaf4; /* biru muda */
+      --primary-600: #57aef7;
+      --accent: #ffd86b; /* kuning */
+      --muted: #6b7280;
+      --glass: rgba(255,255,255,0.6);
+      --radius: 12px;
+      --shadow: 0 6px 18px rgba(22,60,120,0.08);
+      --shadow-strong: 0 10px 30px rgba(22,60,120,0.12);
+      font-family: 'Poppins', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      background: linear-gradient(180deg, #f2f9ff 0%, #ffffff 100%);
+      color:#12314a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+
+    .app{
+      width:100%;
+      max-width:1100px;
+      min-height:600px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.8), rgba(255,255,255,0.98));
+      border-radius:18px;
+      padding:28px;
+      box-shadow: var(--shadow-strong);
+      overflow:hidden;
+      position:relative;
+    }
+
+    header.app-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:16px;
+      margin-bottom:18px;
+    }
+    .title{
+      display:flex;
+      align-items:center;
+      gap:12px;
+    }
+    .logo{
+      width:56px;height:56px;border-radius:10px;
+      background:linear-gradient(135deg,var(--primary),var(--primary-600));
+      display:flex;align-items:center;justify-content:center;
+      color:white;font-weight:700;
+      box-shadow:var(--shadow);
+      flex-shrink:0;
+    }
+    h1{font-size:20px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    nav.controls button{
+      background:transparent;
+      border:0;
+      padding:8px 12px;
+      border-radius:10px;
+      cursor:pointer;
+      font-weight:600;
+      color:var(--primary-600);
+    }
+
+    /* Pages */
+    .pages{
+      position:relative;
+      height:calc(100% - 80px);
+    }
+    .page{
+      position:absolute;
+      inset:0;
+      opacity:0;
+      transform: translateX(20px) scale(.995);
+      transition: all 350ms cubic-bezier(.2,.9,.2,1);
+      pointer-events:none;
+      padding:8px 4px 12px 4px;
+    }
+    .page.active{
+      opacity:1;
+      transform: translateX(0) scale(1);
+      pointer-events:all;
+    }
+
+    /* Home */
+    .home-main{
+      display:flex;
+      gap:24px;
+      align-items:center;
+      justify-content:center;
+      height:100%;
+      flex-wrap:wrap;
+    }
+    .home-card{
+      background:var(--card);
+      width:320px;
+      border-radius:14px;
+      padding:20px;
+      box-shadow:var(--shadow);
+      text-align:center;
+    }
+    .home-card h2{margin:10px 0 6px 0}
+    .btn{
+      display:inline-block;
+      background:linear-gradient(90deg,var(--primary),var(--primary-600));
+      color:white;padding:10px 16px;border-radius:10px;border:0;
+      cursor:pointer;font-weight:600;font-size:14px;
+      box-shadow:0 6px 18px rgba(87,174,247,0.24);
+    }
+    .btn.ghost{
+      background:transparent;color:var(--primary-600);
+      border: 1px solid rgba(87,174,247,0.12);
+      box-shadow:none;
+    }
+
+    /* Grid materi */
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fit,minmax(220px,1fr));
+      gap:18px;
+    }
+    .card{
+      background:var(--card);
+      border-radius:14px;
+      padding:14px;
+      box-shadow:var(--shadow);
+      transition:transform 220ms ease, box-shadow 220ms ease;
+      overflow:hidden;
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .card:hover{ transform: translateY(-6px); box-shadow:var(--shadow-strong); }
+    .shape-illustration{
+      width:80px;height:80px;border-radius:10px;
+      background:linear-gradient(135deg, rgba(143,202,244,0.12), rgba(143,202,244,0.04));
+      display:flex;align-items:center;justify-content:center;
+      flex-shrink:0;
+    }
+    .card h3{margin:0;font-size:16px}
+    .card p{margin:4px 0 0 0;color:var(--muted);font-size:13px}
+
+    /* Detail materi */
+    .materi-detail{
+      margin-top:16px;
+      display:grid;
+      grid-template-columns: 1fr 320px;
+      gap:18px;
+    }
+    .detail-left{
+      background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.9));
+      border-radius:12px;padding:16px;box-shadow:var(--shadow);
+    }
+    .detail-right{
+      background:var(--card);border-radius:12px;padding:16px;box-shadow:var(--shadow);
+    }
+    .formula{
+      background: linear-gradient(90deg,#fff9e6, #fff7dc);
+      border-radius:10px;padding:12px;margin-top:10px;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .formula code{font-weight:700;color:#12314a}
+
+    label{display:block;font-size:13px;margin:8px 0 6px 0;color:var(--muted)}
+    input[type="number"]{width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef9;background:#fcfeff}
+    .calc-result{margin-top:10px;background:#f4fbff;padding:10px;border-radius:8px;font-weight:700}
+
+    /* Quiz */
+    .quiz-wrap{
+      display:flex;flex-direction:column;gap:12px;
+      max-width:760px;margin:0 auto;
+    }
+    .question-card{
+      background:var(--card);padding:18px;border-radius:12px;box-shadow:var(--shadow);
+    }
+    .options{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+    .option{
+      background:#fbfeff;border:1px solid rgba(8,40,80,0.04);
+      padding:12px;border-radius:10px;cursor:pointer;
+      transition:all 180ms;
+    }
+    .option:hover{transform:translateY(-3px)}
+    .option.selected{background:linear-gradient(90deg,var(--primary),var(--primary-600));color:white;border:0}
+    .quiz-footer{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+
+    .result{
+      text-align:center;padding:18px;border-radius:12px;background:linear-gradient(180deg,#f2fcff,#ffffff);box-shadow:var(--shadow);
+    }
+
+    footer.app-footer{
+      position:absolute;left:24px;right:24px;bottom:20px;display:flex;justify-content:space-between;align-items:center;
+      color:var(--muted);font-size:13px;
+    }
+
+    /* Responsive */
+    @media (max-width:900px){
+      .materi-detail{grid-template-columns: 1fr;}
+      .detail-right{order:2}
+      .detail-left{order:1}
+      .app{padding:18px}
+    }
+    @media (max-width:480px){
+      body{padding:12px}
+      .app{padding:16px}
+      .logo{width:48px;height:48px}
+      h1{font-size:16px}
+    }
+
+    /* small helpers */
+    .muted{color:var(--muted)}
+    .accent-pill{background:var(--accent);padding:6px 8px;border-radius:999px;font-weight:700;color:#6b3f00}
+    .small{font-size:13px}
+  </style>
+</head>
+<body>
+  <div class="app" role="application" aria-labelledby="app-title">
+    <header class="app-header">
+      <div class="title">
+        <div class="logo">BD</div>
+        <div>
+          <h1 id="app-title">Belajar Bangun Datar Interaktif</h1>
+          <p class="lead">Visual, interaktif, & mudah dipahami untuk siswa SMP</p>
+        </div>
+      </div>
+
+      <nav class="controls" aria-label="Navigasi">
+        <button class="small" id="go-home">Home</button>
+        <button class="small" id="go-materi">Materi</button>
+        <button class="small" id="go-latihan">Latihan</button>
+      </nav>
+    </header>
+
+    <main class="pages">
+      <!-- HOME -->
+      <section id="page-home" class="page active" tabindex="0" aria-hidden="false">
+        <div class="home-main">
+          <div class="home-card">
+            <h2>Belajar Bangun Datar</h2>
+            <p class="muted">Pelajari bentuk, rumus luas & keliling secara interaktif.</p>
+            <div style="height:18px;"></div>
+            <button class="btn" id="btn-mulai">Mulai Belajar</button>
+            <div style="height:12px;"></div>
+            <button class="btn ghost" id="btn-latihan">Langsung Latihan</button>
+          </div>
+
+          <div style="max-width:520px">
+            <div style="background:linear-gradient(135deg, rgba(143,202,244,0.06), rgba(255,216,107,0.04)); padding:18px;border-radius:14px;box-shadow:var(--shadow);">
+              <h3 style="margin:0 0 8px 0">Apa yang akan kamu pelajari?</h3>
+              <ul style="margin:0 0 0 18px;color:var(--muted)">
+                <li>Luas & keliling persegi, persegi panjang, lingkaran</li>
+                <li>Rumus & contoh perhitungan</li>
+                <li>Latihan soal interaktif untuk menguji pemahaman</li>
+              </ul>
+              <div style="height:12px"></div>
+              <div class="small muted">Desain responsif — cocok di HP & laptop ✨</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MATERI -->
+      <section id="page-materi" class="page" tabindex="0" aria-hidden="true">
+        <h2 style="margin:6px 0 12px 0">Materi: Bangun Datar</h2>
+
+        <div class="grid" id="materi-grid">
+          <!-- Cards will be injected by JS -->
+        </div>
+
+        <div id="detail-area" class="materi-detail" style="display:none;">
+          <div class="detail-left" id="detail-left">
+            <!-- Left detail content -->
+          </div>
+          <aside class="detail-right" id="detail-right">
+            <!-- Right side controls -->
+          </aside>
+        </div>
+
+        <div style="height:18px"></div>
+        <button class="btn ghost" id="back-to-top" style="display:none">Kembali ke daftar materi</button>
+      </section>
+
+      <!-- LATIHAN -->
+      <section id="page-latihan" class="page" tabindex="0" aria-hidden="true">
+        <h2 style="margin:6px 0 12px 0">Latihan Soal</h2>
+
+        <div class="quiz-wrap" id="quiz-wrap">
+          <!-- Quiz content injected by JS -->
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <div>© <strong>Belajar Bangun Datar</strong> • Dirancang untuk SMP</div>
+      <div class="small muted">Warna: biru muda • font: Poppins • animasi lembut</div>
+    </footer>
+  </div>
+
+  <script>
+    /***********************
+     * Data materi
+     ***********************/
+    const materi = [
+      {
+        id: 'persegi',
+        nama: 'Persegi',
+        deskripsi: 'Persegi adalah bangun datar dengan 4 sisi sama panjang dan 4 sudut siku-siku.',
+        formula: [
+          {label: 'Luas', rumus: 'L = s × s'},
+          {label: 'Keliling', rumus: 'K = 4 × s'}
+        ],
+        inputs: [{key:'s', label:'Sisi (s)', placeholder: 'contoh: 6'}],
+        svg: `<svg width="70" height="70" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="10" width="80" height="80" rx="6" fill="#e6f7ff" stroke="#57aef7" stroke-width="4"/>
+              </svg>`
+      },
+      {
+        id: 'persegiPanjang',
+        nama: 'Persegi Panjang',
+        deskripsi: 'Bangun datar dengan dua pasang sisi sejajar dan sudut siku-siku.',
+        formula: [
+          {label: 'Luas', rumus: 'L = p × l'},
+          {label: 'Keliling', rumus: 'K = 2 × (p + l)'}
+        ],
+        inputs: [{key:'p', label:'Panjang (p)', placeholder:'contoh: 8'}, {key:'l', label:'Lebar (l)', placeholder:'contoh: 4'}],
+        svg: `<svg width="100" height="70" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+                <rect x="10" y="14" width="100" height="52" rx="6" fill="#f0f9ff" stroke="#8fcaf4" stroke-width="4"/>
+              </svg>`
+      },
+      {
+        id: 'lingkaran',
+        nama: 'Lingkaran',
+        deskripsi: 'Lingkaran adalah himpunan titik yang berjarak sama dari titik pusat.',
+        formula: [
+          {label:'Luas', rumus: 'L = π × r²'},
+          {label:'Keliling', rumus: 'K = 2 × π × r'}
+        ],
+        inputs: [{key:'r', label:'Jari-jari (r)', placeholder:'contoh: 7'}],
+        svg: `<svg width="80" height="80" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="36" fill="#fff6e6" stroke="#ffd86b" stroke-width="4"/>
+              </svg>`
+      },
+      {
+        id: 'jajargenjang',
+        nama: 'Jajar Genjang',
+        deskripsi: 'Bangun dengan sisi berpasangan sejajar; tinggi dihitung tegak lurus ke alas.',
+        formula: [
+          {label:'Luas', rumus: 'L = a × t'},
+          {label:'Keliling', rumus: 'K = 2 × (a + b)'}
+        ],
+        inputs: [{key:'a', label:'Alas (a)', placeholder:'contoh: 10'}, {key:'t', label:'Tinggi (t)', placeholder:'contoh: 6'}, {key:'b', label:'Sisi miring (b)', placeholder:'contoh: 8'}],
+        svg: `<svg width="100" height="70" viewBox="0 0 120 80" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="14,60 40,14 110,14 84,60" fill="#f0fbf8" stroke="#57aef7" stroke-width="3"/>
+              </svg>`
+      },
+      {
+        id: 'segitiga',
+        nama: 'Segitiga',
+        deskripsi: 'Bangun dengan 3 sisi. Rumus luas = ½ × alas × tinggi.',
+        formula: [
+          {label:'Luas', rumus: 'L = ½ × a × t'},
+          {label:'Keliling', rumus: 'K = s₁ + s₂ + s₃'}
+        ],
+        inputs: [{key:'a', label:'Alas (a)', placeholder:'contoh: 6'}, {key:'t', label:'Tinggi (t)', placeholder:'contoh: 4'}, {key:'s1', label:'Sisi 1 (s1)', placeholder:'contoh: 5'}, {key:'s2', label:'Sisi 2 (s2)', placeholder:'contoh: 5'}, {key:'s3', label:'Sisi 3 (s3)', placeholder:'contoh: 6'}],
+        svg: `<svg width="100" height="80" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="60,12 18,82 102,82" fill="#eef6ff" stroke="#8fcaf4" stroke-width="3"/>
+              </svg>`
+      },
+      {
+        id: 'trapesium',
+        nama: 'Trapesium',
+        deskripsi: 'Bangun datar dengan sepasang sisi sejajar (alas atas & bawah).',
+        formula: [
+          {label:'Luas', rumus: 'L = ½ × (a + b) × t'},
+          {label:'Keliling', rumus: 'K = a + b + c + d'}
+        ],
+        inputs: [{key:'a', label:'Alas atas (a)', placeholder:'contoh: 4'}, {key:'b', label:'Alas bawah (b)', placeholder:'contoh: 8'}, {key:'t', label:'Tinggi (t)', placeholder:'contoh: 5'}, {key:'c', label:'Sisi miring (c)', placeholder:'contoh: 6'}, {key:'d', label:'Sisi miring (d)', placeholder:'contoh: 6'}],
+        svg: `<svg width="120" height="80" viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="24,66 44,22 116,22 136,66" fill="#fff9e6" stroke="#ffd86b" stroke-width="3"/>
+              </svg>`
+      },
+      {
+        id: 'belahketupat',
+        nama: 'Belah Ketupat',
+        deskripsi: 'Semua sisi sama panjang; diagonal saling tegak lurus.',
+        formula: [
+          {label:'Luas', rumus: 'L = ½ × d₁ × d₂'},
+          {label:'Keliling', rumus: 'K = 4 × s'}
+        ],
+        inputs: [{key:'d1', label:'Diagonal 1 (d₁)', placeholder:'contoh: 10'}, {key:'d2', label:'Diagonal 2 (d₂)', placeholder:'contoh: 8'}, {key:'s', label:'Sisi (s)', placeholder:'contoh: 7'}],
+        svg: `<svg width="100" height="80" viewBox="0 0 120 100" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="60,6 106,50 60,94 14,50" fill="#f0f9ff" stroke="#8fcaf4" stroke-width="3"/>
+              </svg>`
+      },
+      {
+        id: 'layanglayang',
+        nama: 'Layang-Layang',
+        deskripsi: 'Dua pasang sisi berdekatan sama panjang; diagonal saling tegak lurus.',
+        formula: [
+          {label:'Luas', rumus: 'L = ½ × d₁ × d₂'},
+          {label:'Keliling', rumus: 'K = 2 × (a + b)'}
+        ],
+        inputs: [{key:'d1', label:'Diagonal 1 (d₁)', placeholder:'contoh: 9'}, {key:'d2', label:'Diagonal 2 (d₂)', placeholder:'contoh: 6'}, {key:'a', label:'Sisi a', placeholder:'contoh: 5'}, {key:'b', label:'Sisi b', placeholder:'contoh: 7'}],
+        svg: `<svg width="120" height="80" viewBox="0 0 140 90" xmlns="http://www.w3.org/2000/svg">
+                <polygon points="70,6 114,46 70,82 26,46" fill="#fff6e6" stroke="#ffd86b" stroke-width="3"/>
+              </svg>`
+      }
+    ];
+
+    /* Quiz data (minimal 2 soal fixed) */
+    const quiz = [
+      {
+        q: 'Sebuah persegi memiliki sisi 8 cm. Berapakah luasnya?',
+        options: ['48 cm²', '64 cm²', '32 cm²', '16 cm²'],
+        ans: 1,
+        explain: 'Luas persegi = s × s = 8 × 8 = 64 cm²'
+      },
+      {
+        q: 'Sebuah lingkaran jari-jari 7 cm. Kelilingnya (gunakan π ≈ 22/7) adalah ...',
+        options: ['44 cm', '28 cm', '88 cm', '14 cm'],
+        ans: 0,
+        explain: 'Keliling = 2πr = 2 × (22/7) × 7 = 44 cm'
+      },
+      {
+        q: 'Sebuah segitiga dengan alas 10 cm dan tinggi 6 cm. Luasnya ...',
+        options: ['30 cm²', '60 cm²', '16 cm²', '40 cm²'],
+        ans: 0,
+        explain: 'L = ½ × a × t = 0.5 × 10 × 6 = 30 cm²'
+      }
+    ];
+
+
+    /***********************
+     * UI rendering
+     ***********************/
+    const grid = document.getElementById('materi-grid');
+    const detailArea = document.getElementById('detail-area');
+    const detailLeft = document.getElementById('detail-left');
+    const detailRight = document.getElementById('detail-right');
+    const backToTopBtn = document.getElementById('back-to-top');
+
+    // Render cards
+    function renderMateriCards(){
+      grid.innerHTML = '';
+      materi.forEach(m => {
+        const el = document.createElement('article');
+        el.className = 'card';
+        el.innerHTML = `
+          <div class="shape-illustration" aria-hidden="true">${m.svg}</div>
+          <div style="flex:1">
+            <h3>${m.nama}</h3>
+            <p class="muted small">${m.deskripsi}</p>
+            <div style="height:8px"></div>
+            <div style="display:flex;gap:8px">
+              <button class="btn small" data-id="${m.id}">Buka</button>
+              <button class="btn ghost small preview" data-id="${m.id}">Preview</button>
+            </div>
+          </div>
+        `;
+        grid.appendChild(el);
+      });
+    }
+
+    function showDetail(id){
+      const m = materi.find(x=>x.id===id);
+      if(!m) return;
+      detailArea.style.display = 'grid';
+      backToTopBtn.style.display = 'inline-block';
+
+      detailLeft.innerHTML = `
+        <h3 style="margin-top:0">${m.nama}</h3>
+        <div style="display:flex;gap:12px;align-items:center">
+          <div style="width:140px">${m.svg}</div>
+          <div>
+            <p class="muted small">${m.deskripsi}</p>
+            <div style="height:10px"></div>
+            <div class="accent-pill small">Rumus penting</div>
+          </div>
+        </div>
+
+        <div style="margin-top:12px">
+          ${m.formula.map(f => `<div class="formula"><div>${f.label}</div><code>${f.rumus}</code></div>`).join('')}
+        </div>
+
+        <div style="margin-top:14px">
+          <h4 style="margin:0 0 8px 0">Contoh interaktif</h4>
+          <p class="muted small">Masukkan ukuran (angka saja), lalu lihat perhitungan otomatis.</p>
+          <div id="inputs-${m.id}" style="margin-top:8px">
+            ${m.inputs.map(inp => `
+              <label for="${m.id}-${inp.key}">${inp.label}</label>
+              <input type="number" id="${m.id}-${inp.key}" placeholder="${inp.placeholder}" min="0" step="any" />
+            `).join('')}
+            <div class="calc-result" id="result-${m.id}">Hasil perhitungan akan muncul di sini.</div>
+          </div>
+        </div>
+      `;
+
+      // Right panel: tips + formulas
+      detailRight.innerHTML = `
+        <h4 style="margin-top:0">Ringkasan</h4>
+        <ul class="small muted" style="margin:8px 0 0 18px">
+          ${m.formula.map(f => `<li><strong>${f.label}:</strong> ${f.rumus}</li>`).join('')}
+        </ul>
+        <div style="height:14px"></div>
+        <button class="btn" id="try-calc-${m.id}">Hitung Sekarang</button>
+        <div style="height:10px"></div>
+        <button class="btn ghost" id="back-list">Kembali ke daftar</button>
+      `;
+
+      // Attach listeners for calculation
+      m.inputs.forEach(inp => {
+        const inputEl = document.getElementById(`${m.id}-${inp.key}`);
+        inputEl.addEventListener('input', ()=> computeFor(m.id));
+      });
+
+      // Buttons
+      document.getElementById(`try-calc-${m.id}`).addEventListener('click', ()=> computeFor(m.id));
+      document.getElementById('back-list').addEventListener('click', ()=> {
+        detailArea.style.display = 'none';
+        backToTopBtn.style.display = 'none';
+      });
+
+      // initial compute
+      computeFor(m.id);
+      // scroll to detail area (smooth)
+      detailArea.scrollIntoView({behavior:'smooth', block:'center'});
+    }
+
+    function computeFor(id){
+      const m = materi.find(x=>x.id===id);
+      if(!m) return;
+      const vals = {};
+      m.inputs.forEach(inp => {
+        const raw = document.getElementById(`${id}-${inp.key}`).value;
+        vals[inp.key] = raw === '' ? null : parseFloat(raw);
+      });
+
+      // compute common results
+      let results = [];
+      // helper safe
+      const n = v => (typeof v === 'number' && !Number.isNaN(v));
+      // compute based on id (simple implementations)
+      try{
+        if(id === 'persegi'){
+          const s = vals.s;
+          if(n(s)) {
+            results.push({label:'Luas', value:`${(s*s).toLocaleString()} cm²`});
+            results.push({label:'Keliling', value:`${(4*s).toLocaleString()} cm`});
+          }
+        } else if(id === 'persegiPanjang'){
+          const p = vals.p, l = vals.l;
+          if(n(p) && n(l)){
+            results.push({label:'Luas', value:`${(p*l).toLocaleString()} cm²`});
+            results.push({label:'Keliling', value:`${(2*(p+l)).toLocaleString()} cm`});
+          }
+        } else if(id === 'lingkaran'){
+          const r = vals.r;
+          if(n(r)){
+            const pi = Math.PI;
+            results.push({label:'Luas', value:`${(pi * r * r).toFixed(2)} cm² (π≈${pi.toFixed(6)})`});
+            results.push({label:'Keliling', value:`${(2*pi*r).toFixed(2)} cm`});
+          }
+        } else if(id === 'jajargenjang'){
+          const a = vals.a, t = vals.t, b = vals.b;
+          if(n(a) && n(t)){
+            results.push({label:'Luas', value:`${(a*t).toLocaleString()} cm²`});
+          }
+          if(n(a) && n(b)) results.push({label:'Keliling', value:`${(2*(a+b)).toLocaleString()} cm`});
+        } else if(id === 'segitiga'){
+          const a = vals.a, t = vals.t, s1 = vals.s1, s2=vals.s2, s3=vals.s3;
+          if(n(a) && n(t)) results.push({label:'Luas', value:`${(0.5*a*t).toLocaleString()} cm²`});
+          if(n(s1) && n(s2) && n(s3)) results.push({label:'Keliling', value:`${(s1+s2+s3).toLocaleString()} cm`});
+        } else if(id === 'trapesium'){
+          const a = vals.a, b = vals.b, t = vals.t, c = vals.c, d = vals.d;
+          if(n(a) && n(b) && n(t)) results.push({label:'Luas', value:`${(0.5*(a+b)*t).toLocaleString()} cm²`});
+          if(n(a)&&n(b)&&n(c)&&n(d)) results.push({label:'Keliling', value:`${(a+b+c+d).toLocaleString()} cm`});
+        } else if(id === 'belahketupat'){
+          const d1 = vals.d1, d2 = vals.d2, s = vals.s;
+          if(n(d1) && n(d2)) results.push({label:'Luas', value:`${(0.5*d1*d2).toLocaleString()} cm²`});
+          if(n(s)) results.push({label:'Keliling', value:`${(4*s).toLocaleString()} cm`});
+        } else if(id === 'layanglayang'){
+          const d1=vals.d1,d2=vals.d2,a=vals.a,b=vals.b;
+          if(n(d1) && n(d2)) results.push({label:'Luas', value:`${(0.5*d1*d2).toLocaleString()} cm²`});
+          if(n(a) && n(b)) results.push({label:'Keliling', value:`${(2*(a+b)).toLocaleString()} cm`});
+        }
+      } catch(e){ console.warn(e) }
+
+      const resEl = document.getElementById(`result-${id}`);
+      if(results.length === 0){
+        resEl.textContent = 'Masukkan ukuran terlebih dahulu (angka positif).';
+      } else {
+        resEl.innerHTML = results.map(r => `<div>${r.label}: <strong>${r.value}</strong></div>`).join('');
+      }
+    }
+
+    /***********************
+     * Navigation & page transitions
+     ***********************/
+    const pages = {
+      home: document.getElementById('page-home'),
+      materi: document.getElementById('page-materi'),
+      latihan: document.getElementById('page-latihan')
+    };
+
+    function goTo(pageKey){
+      Object.keys(pages).forEach(k=>{
+        pages[k].classList.toggle('active', k===pageKey);
+        pages[k].setAttribute('aria-hidden', k===pageKey ? 'false' : 'true');
+      });
+      // a little soft focus change
+      setTimeout(()=> {
+        const pg = pages[pageKey];
+        if(pg) pg.focus({preventScroll:true});
+      }, 320);
+    }
+
+    // Bind nav
+    document.getElementById('go-home').addEventListener('click', ()=> goTo('home'));
+    document.getElementById('go-materi').addEventListener('click', ()=> goTo('materi'));
+    document.getElementById('go-latihan').addEventListener('click', ()=> goTo('latihan'));
+    document.getElementById('btn-mulai').addEventListener('click', ()=> goTo('materi'));
+    document.getElementById('btn-latihan').addEventListener('click', ()=> goTo('latihan'));
+
+    // Delegation for opening materi
+    grid.addEventListener('click', (e)=>{
+      const btn = e.target.closest('button');
+      if(!btn) return;
+      const id = btn.getAttribute('data-id');
+      if(!id) return;
+      showDetail(id);
+    });
+
+    // preview buttons show small modal-like detail (we'll reuse showDetail)
+    grid.addEventListener('click', (e)=>{
+      const btn = e.target.closest('.preview');
+      if(!btn) return;
+      const id = btn.getAttribute('data-id');
+      if(!id) return;
+      showDetail(id);
+    });
+
+    backToTopBtn.addEventListener('click', ()=> {
+      detailArea.style.display = 'none';
+      backToTopBtn.style.display = 'none';
+      window.scrollTo({top:0, behavior:'smooth'});
+    });
+
+    /***********************
+     * Quiz logic
+     ***********************/
+    const quizWrap = document.getElementById('quiz-wrap');
+
+    function renderQuiz(){
+      let idx = 0;
+      const answers = new Array(quiz.length).fill(null);
+
+      function renderQuestion(i){
+        quizWrap.innerHTML = '';
+        const q = quiz[i];
+        const card = document.createElement('div');
+        card.className = 'question-card';
+
+        card.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-weight:700">Soal ${i+1} dari ${quiz.length}</div>
+              <div class="muted small">${q.q}</div>
+            </div>
+            <div class="accent-pill small">Bangun Datar</div>
+          </div>
+
+          <div class="options" id="opts"></div>
+
+          <div class="quiz-footer">
+            <div>
+              <button class="btn ghost" id="prev" ${i===0?'disabled':''}>Sebelumnya</button>
+            </div>
+            <div>
+              <button class="btn ghost" id="view-key" style="display:none">Lihat Kunci</button>
+              <button class="btn" id="next">${i === quiz.length-1 ? 'Selesai' : 'Selanjutnya'}</button>
+            </div>
+          </div>
+        `;
+
+        quizWrap.appendChild(card);
+
+        // render options
+        const opts = document.getElementById('opts');
+        q.options.forEach((opt, j) => {
+          const o = document.createElement('div');
+          o.className = 'option';
+          o.tabIndex = 0;
+          o.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div>${opt}</div><div style="font-size:12px;color:var(--muted)">Pilihan ${String.fromCharCode(65+j)}</div></div>`;
+          if(answers[i] === j) o.classList.add('selected');
+          o.addEventListener('click', ()=> {
+            answers[i] = j;
+            // update UI selection
+            Array.from(opts.children).forEach((c,idxc)=> c.classList.toggle('selected', idxc===j));
+          });
+          o.addEventListener('keydown', (ev)=>{ if(ev.key === 'Enter') o.click(); })
+          opts.appendChild(o);
+        });
+
+        // Prev / Next handlers
+        document.getElementById('prev').addEventListener('click', ()=>{
+          if(i>0){ renderQuestion(i-1); }
+        });
+        document.getElementById('next').addEventListener('click', ()=>{
+          if(i < quiz.length-1){
+            renderQuestion(i+1);
+          } else {
+            // selesai -> tampilkan hasil
+            showQuizResult(answers);
+          }
+        });
+
+        // view key (only after complete)
+        const vk = document.getElementById('view-key');
+        vk.addEventListener('click', ()=> showAnswerKey(answers));
+      }
+
+      renderQuestion(idx);
+    }
+
+    function showQuizResult(answers){
+      quizWrap.innerHTML = '';
+      // calculate score
+      let score = 0;
+      quiz.forEach((q,i)=> { if(answers[i] === q.ans) score++; });
+
+      const res = document.createElement('div');
+      res.className = 'result';
+      res.innerHTML = `
+        <h3>Hasil Latihan</h3>
+        <div style="font-size:24px;font-weight:800;color:var(--primary-600)">${score} / ${quiz.length}</div>
+        <div class="muted small" style="margin-top:8px">Nilai menunjukkan jumlah jawaban benar.</div>
+        <div style="height:12px"></div>
+        <div style="display:flex;gap:10px;justify-content:center">
+          <button class="btn" id="retry">Ulangi Latihan</button>
+          <button class="btn ghost" id="toMateri">Kembali ke Materi</button>
+          <button class="btn ghost" id="showKey">Lihat Kunci Jawaban</button>
+        </div>
+      `;
+      quizWrap.appendChild(res);
+
+      document.getElementById('retry').addEventListener('click', ()=> renderQuiz());
+      document.getElementById('toMateri').addEventListener('click', ()=> goTo('materi'));
+      document.getElementById('showKey').addEventListener('click', ()=> showAnswerKey(answers));
+    }
+
+    function showAnswerKey(answers){
+      quizWrap.innerHTML = '';
+      const wrap = document.createElement('div');
+      wrap.innerHTML = `<h3>Kunci Jawaban & Penjelasan</h3>`;
+      quiz.forEach((q,i)=>{
+        const correctIdx = q.ans;
+        const user = answers[i];
+        const item = document.createElement('div');
+        item.className = 'question-card';
+        item.innerHTML = `
+          <div style="display:flex;justify-content:space-between;align-items:flex-start">
+            <div>
+              <div style="font-weight:700">Soal ${i+1}</div>
+              <div class="muted small" style="margin-top:6px">${q.q}</div>
+            </div>
+            <div style="text-align:right">
+              <div style="font-weight:700;color:${user===correctIdx?'#2a8a4a':'#b34a4a'}">
+                ${user===correctIdx ? 'Benar' : 'Salah'}
+              </div>
+              <div class="small muted" style="margin-top:6px">Jawaban benar: <strong>${String.fromCharCode(65+correctIdx)}</strong></div>
+            </div>
+          </div>
+          <div style="margin-top:12px">
+            <div><strong>Pilihan:</strong></div>
+            <ul style="margin:6px 0 0 18px">
+              ${q.options.map((o, idx)=> `<li ${idx===correctIdx? 'style="font-weight:700;color:var(--primary-600)"':''}>${String.fromCharCode(65+idx)}. ${o}</li>`).join('')}
+            </ul>
+            <div style="height:8px"></div>
+            <div class="muted small"><strong>Penjelasan:</strong> ${q.explain}</div>
+          </div>
+        `;
+        wrap.appendChild(item);
+      });
+      wrap.innerHTML += `<div style="height:12px"></div><div style="display:flex;gap:8px"><button class="btn" id="backToQuiz">Kembali ke Latihan</button><button class="btn ghost" id="retake">Ulangi</button></div>`;
+      quizWrap.appendChild(wrap);
+
+      document.getElementById('backToQuiz').addEventListener('click', ()=> renderQuiz());
+      document.getElementById('retake').addEventListener('click', ()=> renderQuiz());
+    }
+
+    // initial render
+    renderMateriCards();
+    renderQuiz();
+
+    // keyboard accessibility: allow left/right to navigate pages
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === '1') goTo('home');
+      if(e.key === '2') goTo('materi');
+      if(e.key === '3') goTo('latihan');
+    });
+
+    // small welcome animation
+    window.addEventListener('load', ()=>{
+      setTimeout(()=> document.querySelector('.app').style.transform = 'translateY(0)', 60);
+    });
+
+  </script>
+</body>
+</html>
